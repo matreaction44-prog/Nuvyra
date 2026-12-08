@@ -1,0 +1,16 @@
+services:
+  - type: web
+    name: nuvyra
+    runtime: docker
+    plan: free
+    dockerfilePath: ./Dockerfile
+    healthCheckPath: /
+    envVars:
+      - key: SECRET_KEY
+        generateValue: true
+      - key: ADMIN_PASSWORD
+        generateValue: true
+      - key: NUVYRA_AI_DAILY_LIMIT
+        value: "20"
+      - key: ANTHROPIC_API_KEY
+        sync: false

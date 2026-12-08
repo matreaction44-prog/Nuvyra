@@ -988,7 +988,9 @@ code{background:var(--hover);padding:1px 5px;border-radius:4px}
 """
 
 SHELL = r"""<!doctype html><html lang="it"><head><meta charset="utf-8">
-<meta name="viewport" content="width=device-width, initial-scale=1"><title>{{ title }}</title>
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="google-site-verification" content="nSK_2SJl1jFOWGpOHK0h4IbwHH_-O_IzEuO6-XJbgPo" />
+<title>{{ title }}</title>
 <link rel="icon" href="/favicon.ico"><style>{{ style|safe }}</style></head>
 <body><main class="{{ 'small' if small else 'home' }}">
 <div class="hd"><a class="brand" href="/"><img src="/logo.png" alt=""><h1>NUVYRA</h1></a>

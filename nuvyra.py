@@ -1317,7 +1317,23 @@ def opensearch_description():
 </OpenSearchDescription>"""
     return Response(xml, mimetype="application/opensearchdescription+xml")
 
-
+@app.route("/privacy")
+def privacy():
+    return """
+    <html lang="it">
+    <head>
+        <meta charset="UTF-8">
+        <title>Privacy Policy - NUVYRA</title>
+    </head>
+    <body style="font-family:Arial;max-width:800px;margin:40px auto;padding:20px">
+        <h1>Privacy Policy - NUVYRA</h1>
+        <p>NUVYRA registra le ricerche degli utenti nel proprio database.</p>
+        <p>Le ricerche possono essere utilizzate per fornire e migliorare il servizio.</p>
+        <p>Le modalità e i tempi di conservazione sono da verificare.</p>
+        <p>Per informazioni sulla privacy, contattare il gestore di NUVYRA.</p>
+    </body>
+    </html>
+    """
 @app.route("/")
 def home():
     q = request.args.get("q", "").strip()[:200]

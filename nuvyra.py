@@ -990,7 +990,7 @@ code{background:var(--hover);padding:1px 5px;border-radius:4px}
 
 SHELL = r"""<!doctype html><html lang="it"><head><meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1"><title>{{ title }}</title>
-<link rel="icon" href="/favicon.ico"><style>{{ style|safe }}</style></head>
+<link rel="icon" href="/favicon.ico"><link rel="search" type="application/opensearchdescription+xml" title="NUVYRA" href="/opensearch.xml"><style>{{ style|safe }}</style></head>
 <body><main class="{{ 'small' if small else 'home' }}">
 <div class="hd"><a class="brand" href="/"><img src="/logo.png" alt=""><h1>Nuvyra<span class="beta">Beta</span></h1></a>
 {% if form %}<form class="s" method="get" action="/">
@@ -1304,6 +1304,18 @@ def tab_page(t, q):
         ex = [(e, f"/?t={t}&q={quote(e)}") for e in EXAMPLES[t]]
         body += '<div class="lbl" style="margin-top:14px">Prova con</div>' + render_template_string(T_EX, ex=ex)
     return shell(body, q=q, tab=t, small=bool(q) or t == "news")
+
+
+@app.route("/opensearch.xml")
+def opensearch_description():
+    xml = """<?xml version="1.0" encoding="UTF-8"?>
+<OpenSearchDescription xmlns="http://a9.com/-/spec/opensearch/1.1/">
+  <ShortName>NUVYRA</ShortName>
+  <Description>Cerca sul motore di ricerca NUVYRA</Description>
+  <InputEncoding>UTF-8</InputEncoding>
+  <Url type="text/html" method="get" template="https://nuvyra-fzj3.onrender.com/?q={searchTerms}"/>
+</OpenSearchDescription>"""
+    return Response(xml, mimetype="application/opensearchdescription+xml")
 
 
 @app.route("/")

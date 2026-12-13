@@ -791,11 +791,16 @@ app = Flask(__name__)
 
 def seo_robots_txt():
     content = (
+        "User-agent: Googlebot\n"
+        "Allow: /\n"
+        "\n"
         "User-agent: *\n"
         "Allow: /\n"
         "Sitemap: https://nuvyra-fzj3.onrender.com/sitemap.xml\n"
     )
-    return Response(content, mimetype="text/plain")
+    response = Response(content, mimetype="text/plain")
+    response.headers["Cache-Control"] = "no-store, no-cache, must-revalidate, max-age=0"
+    return response
 
 
 def seo_sitemap_xml():

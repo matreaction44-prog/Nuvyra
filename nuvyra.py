@@ -787,6 +787,39 @@ def chat_sources(question):
 
 # ------------------------------------------------------------------ interfaccia
 app = Flask(__name__)
+# SEO NUVYRA - robots.txt e sitemap.xml
+
+def seo_robots_txt():
+    content = (
+        "User-agent: *\n"
+        "Allow: /\n"
+        "Sitemap: https://nuvyra-fzj3.onrender.com/sitemap.xml\n"
+    )
+    return Response(content, mimetype="text/plain")
+
+
+def seo_sitemap_xml():
+    content = """<?xml version="1.0" encoding="UTF-8"?>
+<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">
+    <url>
+        <loc>https://nuvyra-fzj3.onrender.com/</loc>
+    </url>
+</urlset>"""
+    return Response(content, mimetype="application/xml")
+
+
+app.add_url_rule(
+    "/robots.txt",
+    endpoint="seo_robots_txt",
+    view_func=seo_robots_txt
+)
+
+app.add_url_rule(
+    "/sitemap.xml",
+    endpoint="seo_sitemap_xml",
+    view_func=seo_sitemap_xml
+)
+
 app.secret_key = os.environ.get("SECRET_KEY") or hashlib.sha256(
     ("nuvyra" + os.environ.get("ADMIN_PASSWORD", "")).encode()).hexdigest()
 app.config.update(SESSION_COOKIE_SAMESITE="Lax", SESSION_COOKIE_HTTPONLY=True)

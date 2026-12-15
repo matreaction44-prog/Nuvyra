@@ -76,6 +76,8 @@ def load_settings():
 load_settings()
 
 DB_PATH = os.environ.get("NUVYRA_DB", os.path.join(BASE_DIR, "index.db"))
+_query_history_purged = False
+_query_history_purge_lock = threading.Lock()
 USER_AGENT = "NuvyraBot/0.2 (progetto didattico)"
 MODEL = os.environ.get("NUVYRA_MODEL", "claude-sonnet-5-5")
 AI_DAILY_LIMIT = int(os.environ.get("NUVYRA_AI_DAILY_LIMIT", "300"))
@@ -94,9 +96,13 @@ def get_db():
                tokenize = 'unicode61 remove_diacritics 2')"""
     )
     con.execute("CREATE TABLE IF NOT EXISTS seen (url TEXT PRIMARY KEY)")
-    # Le ricerche degli utenti non vengono salvate. Elimina anche la vecchia tabella
-    # se presente, così le ricerche memorizzate nelle versioni precedenti non restano nel DB.
-    con.execute("DROP TABLE IF EXISTS queries")
+    # Elimina una sola volta la vecchia cronologia di ricerca, se presente.
+    global _query_history_purged
+    with _query_history_purge_lock:
+        if not _query_history_purged:
+            con.execute("DROP TABLE IF EXISTS queries")
+            con.commit()
+            _query_history_purged = True
     return con
 
 

@@ -94,7 +94,9 @@ def get_db():
                tokenize = 'unicode61 remove_diacritics 2')"""
     )
     con.execute("CREATE TABLE IF NOT EXISTS seen (url TEXT PRIMARY KEY)")
-    con.execute("CREATE TABLE IF NOT EXISTS queries (q TEXT, ts REAL)")
+    # Le ricerche degli utenti non vengono salvate. Elimina anche la vecchia tabella
+    # se presente, così le ricerche memorizzate nelle versioni precedenti non restano nel DB.
+    con.execute("DROP TABLE IF EXISTS queries")
     return con
 
 
@@ -1365,10 +1367,10 @@ def privacy():
     </head>
     <body style="font-family:Arial;max-width:800px;margin:40px auto;padding:20px">
         <h1>Privacy Policy - NUVYRA</h1>
-        <p>NUVYRA registra le ricerche degli utenti nel proprio database.</p>
-        <p>Le ricerche possono essere utilizzate per fornire e migliorare il servizio.</p>
-        <p>Le modalità e i tempi di conservazione sono da verificare.</p>
-        <p>Per informazioni sulla privacy, contattare il gestore di NUVYRA.</p>
+        <p>NUVYRA non salva i termini di ricerca nel proprio database applicativo.</p>
+        <p>Le richieste di ricerca vengono elaborate per mostrare i risultati richiesti. Il provider di hosting può trattare dati tecnici delle richieste nei propri log secondo le proprie condizioni e politiche di conservazione.</p>
+        <p>NUVYRA non utilizza una cronologia personale delle ricerche e non mostra ricerche frequenti basate sui termini inseriti dagli utenti.</p>
+        <p>Per informazioni o richieste relative alla privacy, contattare il gestore di NUVYRA.</p>
     </body>
     </html>
     """
@@ -1384,23 +1386,16 @@ def home():
         page = 1
     t0 = time.perf_counter()
     results, total, partial = ([], 0, False)
-    popular = []
     con = get_db()
     pages = con.execute("SELECT count(*) FROM pages").fetchone()[0]
+    con.close()
     if q:
         results, total, partial = run_search(q, PER_PAGE, (page - 1) * PER_PAGE)
-        if page == 1:
-            con.execute("INSERT INTO queries VALUES (?, ?)", (q.lower(), time.time()))
-            con.commit()
-    else:
-        popular = [r[0] for r in con.execute(
-            "SELECT q FROM queries GROUP BY q ORDER BY count(*) DESC LIMIT 6")]
-    con.close()
     ms = round((time.perf_counter() - t0) * 1000, 1)
     loc = local_instant(q) if q and page == 1 else ""
     body = render_template_string(
         T_WEB, q=q, results=decorate(results), total=total, partial=partial, page=page, per=PER_PAGE, ms=ms,
-        pages=pages, popular=popular, ai_on=ai_enabled(), st=STATUS, tiles=TILES,
+        pages=pages, popular=[], ai_on=ai_enabled(), st=STATUS, tiles=TILES,
         local=loc, ov=bool(q and page == 1 and not loc and not meteo_place(q) and not CUR_RE.match(q.lower())))
     return shell(body, q=q, tab="web")
 
@@ -1717,12 +1712,11 @@ ADMIN = """<!doctype html><html lang="it"><head><meta charset="utf-8"><meta name
 {% elif not logged %}
 <form class="box" method="post" action="/admin/login"><p>Password amministratore</p><input type="password" name="pw" autofocus><br><br><button type="submit">Entra</button>{% if err %}<p style="color:#c0392b">Password errata.</p>{% endif %}</form>
 {% else %}
-<div class="box"><b>{{ pages }}</b> pagine indicizzate · <b>{{ nq }}</b> ricerche fatte · risposte AI: <b>{{ 'attive' if ai_on else 'spente (manca ANTHROPIC_API_KEY)' }}</b></div>
+<div class="box"><b>{{ pages }}</b> pagine indicizzate · risposte AI: <b>{{ 'attive' if ai_on else 'spente (manca ANTHROPIC_API_KEY)' }}</b></div>
 <form class="box" method="post" action="/admin/crawl"><p><b>Aggiungi un sito</b> (il crawler lo legge in sottofondo)</p>
 <input type="text" name="url" placeholder="https://www.esempio.it" required><br><br><input type="number" name="max" value="200" min="1" max="5000" style="width:140px"> pagine al massimo<br><br><button type="submit" {{ 'disabled' if st.running }}>Avvia</button>
 {% if msg %}<p>{{ msg }}</p>{% endif %}
 {% if st.running %}<p>In corso: {{ st.url }} - {{ st.count }}/{{ st.max }} pagine…</p>{% endif %}</form>
-<div class="box"><b>Ricerche più frequenti</b><table>{% for q, n in top %}<tr><td>{{ q }}</td><td>{{ n }}</td></tr>{% else %}<tr><td>Ancora nessuna.</td></tr>{% endfor %}</table></div>
 <form method="post" action="/admin/logout"><button type="submit">Esci</button></form>
 {% endif %}</main></body></html>"""
 
@@ -1800,12 +1794,10 @@ def ai():
 def render_admin(**kw):
     pw = os.environ.get("ADMIN_PASSWORD", "")
     ctx = dict(style=STYLE, enabled=bool(pw), logged=bool(session.get("admin")), err=False, msg="",
-               st=STATUS, pages=0, nq=0, top=[], ai_on=ai_enabled())
+               st=STATUS, pages=0, ai_on=ai_enabled())
     if ctx["enabled"] and ctx["logged"]:
         con = get_db()
         ctx["pages"] = con.execute("SELECT count(*) FROM pages").fetchone()[0]
-        ctx["nq"] = con.execute("SELECT count(*) FROM queries").fetchone()[0]
-        ctx["top"] = con.execute("SELECT q, count(*) c FROM queries GROUP BY q ORDER BY c DESC LIMIT 10").fetchall()
         con.close()
     ctx.update(kw)
     return render_template_string(ADMIN, **ctx)

@@ -1,0 +1,75 @@
+<!doctype html>
+<html lang="it">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>NUVYRA</title>
+  <link rel="icon" href="icons/normal/icon32.png">
+  <link rel="stylesheet" href="home.css">
+</head>
+<body>
+  <div class="snow" id="snow" hidden></div>
+  <main>
+    <div class="lights" id="lights" hidden></div>
+    <header class="brand"><img id="logo" src="img/logo-normal.png" alt=""><h1 id="word">NUVYRA</h1></header>
+    <p class="tag">Il motore di ricerca che trova quello che cerchi</p>
+
+    <form id="f" action="home.html" method="get">
+      <input id="query" type="text" name="q" placeholder="Cerca con NUVYRA…" autocomplete="off" autofocus>
+      <input type="hidden" id="search-type" name="type" value="all"><button class="search-button" type="submit">Cerca con Nuvyra</button>
+      <button class="lucky-button" id="lucky" type="button">▦ <span>Mi sento fortunato</span></button>
+    </form>
+
+    <section class="local-search" id="local-search" hidden aria-live="polite">
+      <div class="local-search-heading"><b id="local-search-title">Ricerca NUVYRA</b><button type="button" id="clear-search" aria-label="Chiudi risultati">×</button></div>
+      <p id="local-search-message"></p>
+    </section>
+
+    <nav class="quick-nav" aria-label="Ricerche NUVYRA">
+      <a class="active" data-type="all" href="home.html?type=all">⌕ <span>Tutto</span></a>
+      <a data-type="ai" href="home.html?type=ai" data-type="ai">✧ <span>Modalità AI</span></a>
+      <a data-type="translate" href="home.html?type=translate" data-type="translate">文 <span>Traduttore</span></a>
+      <a data-type="images" href="home.html?type=images" data-type="images">▧ <span>Immagini</span></a>
+      <a data-type="news" href="home.html?type=news" data-type="news">▤ <span>Notizie</span></a>
+      <a data-type="wiki" href="home.html?type=wiki" data-type="wiki">▣ <span>Wikipedia</span></a>
+      <a data-type="map" href="home.html?type=map">◫ <span>Mappe</span></a>
+    </nav>
+
+    <section class="tools-section">
+      <h2>COSA PUOI CERCARE</h2>
+      <div class="tool-grid">
+        <a class="tool-card" href="home.html?type=ai" data-type="ai"><span class="tool-icon">✧</span><span><b>Chiedi all'AI</b><small>Una chat con l'intelligenza artificiale</small></span></a>
+        <a class="tool-card" href="home.html?type=translate" data-type="translate"><span class="tool-icon">文</span><span><b>Traduttore</b><small>Traduci testi in oltre 100 lingue</small></span></a>
+        <a class="tool-card" href="home.html?type=images" data-type="images"><span class="tool-icon">▧</span><span><b>Immagini</b><small>Cerca immagini sul web</small></span></a>
+        <a class="tool-card" href="home.html?type=news" data-type="news"><span class="tool-icon">▤</span><span><b>Notizie</b><small>Le ultime notizie dall'Italia e dal mondo</small></span></a>
+        <a class="tool-card" href="home.html?type=wiki" data-type="wiki"><span class="tool-icon">▣</span><span><b>Wikipedia</b><small>Voci enciclopediche</small></span></a>
+        <a class="tool-card" href="home.html?type=map" data-type="map"><span class="tool-icon">◫</span><span><b>Mappe</b><small>Luoghi e indirizzi con NUVYRA</small></span></a>
+        <a class="tool-card" href="home.html?type=weather" data-type="weather"><span class="tool-icon">☼</span><span><b>Meteo</b><small>Previsioni di oggi e dei prossimi giorni</small></span></a>
+        <a class="tool-card" href="home.html?type=books" data-type="books"><span class="tool-icon">▢</span><span><b>Libri</b><small>Cerca titoli e autori</small></span></a>
+        <a class="tool-card" href="home.html?type=dictionary" data-type="dictionary"><span class="tool-icon">▤</span><span><b>Dizionario</b><small>Scopri il significato delle parole</small></span></a>
+        <button class="tool-card tool-action" type="button" data-panel="calculator"><span class="tool-icon">▦</span><span><b>Calcolatrice</b><small>Scrivi un calcolo: 12*(3+4)</small></span></button>
+        <button class="tool-card tool-action" type="button" data-panel="converter"><span class="tool-icon">⇄</span><span><b>Convertitore</b><small>Converti km, miglia, °C e °F</small></span></button>
+        <a class="tool-card" href="home.html?type=currency" data-type="currency"><span class="tool-icon">＄</span><span><b>Cambio valuta</b><small>Consulta i tassi di cambio aggiornati</small></span></a>
+      </div>
+      <div class="utility-panel" id="calculator" hidden>
+        <div class="panel-heading"><b>Calcolatrice</b><button type="button" class="close-panel" aria-label="Chiudi">×</button></div>
+        <div class="utility-row"><input id="calc-input" type="text" placeholder="Es. 12*(3+4)"><button id="calc-run" type="button">Calcola</button></div><p id="calc-result" class="result" aria-live="polite">Inserisci un'espressione matematica.</p>
+      </div>
+      <div class="utility-panel" id="converter" hidden>
+        <div class="panel-heading"><b>Convertitore</b><button type="button" class="close-panel" aria-label="Chiudi">×</button></div>
+        <div class="utility-row"><input id="convert-input" type="number" value="10" aria-label="Valore da convertire"><select id="convert-type" aria-label="Tipo di conversione"><option value="km-mi">Chilometri → Miglia</option><option value="mi-km">Miglia → Chilometri</option><option value="c-f">Celsius → Fahrenheit</option><option value="f-c">Fahrenheit → Celsius</option><option value="kg-lb">Chilogrammi → Libbre</option><option value="lb-kg">Libbre → Chilogrammi</option></select></div><p id="convert-result" class="result" aria-live="polite"></p>
+      </div>
+    </section>
+
+    <a class="earth-card" href="earth.html">
+      <span class="gl">🌍</span>
+      <span><b>NUVYRA Earth</b><br><small>Esplora il pianeta: globo 3D, satellite e mappe. Cerca qualsiasi luogo del mondo.</small></span>
+      <span class="earth-arrow">›</span>
+    </a>
+    <div class="chips" id="chips"></div>
+    <p class="foot">Dalla barra degli indirizzi: scrivi <b>nuvyra</b> e premi Tab · <a href="https://nuvyra-fzj3.onrender.com/privacy">Privacy</a></p>
+  </main>
+  <script src="theme.js"></script>
+  <script src="home.js"></script>
+</body>
+</html>

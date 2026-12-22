@@ -46,7 +46,7 @@ try:
     import requests
     from bs4 import BeautifulSoup
     from flask import (Flask, Response, jsonify, redirect, render_template_string,
-                       request, session)
+                       request, session, send_from_directory)
 except ImportError:  # prima esecuzione: installa i componenti da solo
     print("Installo i componenti necessari (solo la prima volta, un minuto)...")
     subprocess.check_call([sys.executable, "-m", "pip", "install", "-q",
@@ -54,7 +54,7 @@ except ImportError:  # prima esecuzione: installa i componenti da solo
     import requests
     from bs4 import BeautifulSoup
     from flask import (Flask, Response, jsonify, redirect, render_template_string,
-                       request, session)
+                       request, session, send_from_directory)
 
 BASE_DIR = os.path.dirname(os.path.abspath(__file__))
 
@@ -431,9 +431,9 @@ def commons_images(q, n=24):
 def news_items(q="", n=15):
     def f():
         if q:
-            url, params = "https://news.google.com/rss/search", {"q": q, "hl": "it", "gl": "IT", "ceid": "IT:it"}
+            url, params = "https://www.bing.com/news/search", {"q": q, "format": "rss", "setlang": "it-IT", "cc": "IT"}
         else:
-            url, params = "https://news.google.com/rss", {"hl": "it", "gl": "IT", "ceid": "IT:it"}
+            url, params = "https://www.bing.com/news/search", {"q": "Italia", "format": "rss", "setlang": "it-IT", "cc": "IT"}
         r = requests.get(url, params=params, headers={"User-Agent": USER_AGENT}, timeout=8)
         r.raise_for_status()
         raw = r.content[:2000000]
@@ -795,6 +795,17 @@ def chat_sources(question):
 
 # ------------------------------------------------------------------ interfaccia
 app = Flask(__name__)
+FRONTEND_DIR = os.path.join(BASE_DIR, "frontend")
+
+@app.after_request
+def api_cors(response):
+    # Consente alla home dell'estensione Chrome di chiamare le API pubbliche NUVYRA.
+    if request.path.startswith("/api/") or request.path in ("/ai", "/suggest"):
+        response.headers["Access-Control-Allow-Origin"] = "*"
+        response.headers["Access-Control-Allow-Headers"] = "Content-Type"
+        response.headers["Access-Control-Allow-Methods"] = "GET, POST, OPTIONS"
+    return response
+
 # SEO NUVYRA - robots.txt e sitemap.xml
 
 def seo_robots_txt():
@@ -1147,7 +1158,7 @@ T_IMG = r"""{% if items %}<div class="meta">{{ items|length }} immagini · da Wi
 {% elif q %}<p>Nessuna immagine trovata per «{{ q }}» (o la fonte non risponde). Prova con altre parole, anche in inglese.</p>
 {% else %}<p class="meta">Scrivi cosa vuoi vedere. Le foto arrivano da Wikimedia Commons.</p>{% endif %}"""
 
-T_NEWS = r"""<div class="meta">{% if q %}Notizie su «{{ q }}»{% else %}Ultime notizie dall'Italia{% endif %} · fonte Google News</div>
+T_NEWS = r"""<div class="meta">{% if q %}Notizie su «{{ q }}»{% else %}Ultime notizie dall'Italia{% endif %} · fonte Bing News</div>
 {% for n in items %}<div class="r"><a class="t" href="{{ n.url }}" target="_blank" rel="noopener noreferrer">{{ n.title }}</a>
 <div class="u">{{ n.source }}{% if n.when %} · {{ n.when }}{% endif %}</div></div>
 {% else %}<p>Nessuna notizia trovata (o la fonte non risponde).</p>{% endfor %}"""
@@ -1162,7 +1173,7 @@ T_MAP = r"""{% if places %}{% set p = places[0] %}
 {% for p in places %}<div class="r"><a class="t" href="https://www.openstreetmap.org/?mlat={{ p.lat }}&amp;mlon={{ p.lon }}#map=16/{{ p.lat }}/{{ p.lon }}" target="_blank" rel="noopener noreferrer">{{ p.name }}</a>
 <div class="u">{{ p.kind }} · {{ '%.5f'|format(p.lat) }}, {{ '%.5f'|format(p.lon) }}</div>
 <div class="sn"><a href="https://www.openstreetmap.org/directions?to={{ p.lat }}%2C{{ p.lon }}" target="_blank" rel="noopener noreferrer">Indicazioni</a> ·
-<a href="https://www.google.com/maps/search/?api=1&amp;query={{ p.lat }}%2C{{ p.lon }}" target="_blank" rel="noopener noreferrer">Apri in Google Maps</a></div></div>{% endfor %}
+<a href="https://www.openstreetmap.org/?mlat={{ p.lat }}&amp;mlon={{ p.lon }}#map=14/{{ p.lat }}/{{ p.lon }}" target="_blank" rel="noopener noreferrer">Apri in Google Maps</a></div></div>{% endfor %}
 {% elif q %}<p>Luogo non trovato (o la fonte non risponde). Prova ad aggiungere la città.</p>
 {% else %}<p class="meta">Scrivi un luogo, un monumento o un indirizzo.</p>{% endif %}"""
 
@@ -1380,30 +1391,47 @@ def privacy():
     </body>
     </html>
     """
+@app.route("/api/tab")
+def api_tab():
+    """Dati delle sezioni NUVYRA, così la home natalizia può mostrare i risultati senza cambiare pagina."""
+    q = request.args.get("q", "").strip()[:200]
+    kind = request.args.get("type", "").strip().lower()
+    if not q:
+        return jsonify(type=kind, query=q, items=[])
+    if kind == "images":
+        return jsonify(type=kind, query=q, items=commons_images(q))
+    if kind == "news":
+        return jsonify(type=kind, query=q, items=news_items(q))
+    if kind == "wiki":
+        card = wiki_card(q)
+        return jsonify(type=kind, query=q, card=card, items=wiki_search(q))
+    if kind == "map":
+        return jsonify(type=kind, query=q, items=geocode(q))
+    if kind == "weather":
+        return jsonify(type=kind, query=q, weather=weather_for(meteo_place(q) or q))
+    if kind == "books":
+        return jsonify(type=kind, query=q, items=books(q))
+    if kind == "dictionary":
+        return jsonify(type=kind, query=q, definition=wiktionary(q))
+    return jsonify(error="Sezione non riconosciuta."), 400
+
+
 @app.route("/")
 def home():
-    q = request.args.get("q", "").strip()[:200]
-    t = request.args.get("t", "web")
-    if t in ("img", "news", "wiki", "map", "meteo", "libri", "diz", "trad"):
-        return tab_page(t, q)
-    try:
-        page = max(1, int(request.args.get("page", 1)))
-    except ValueError:
-        page = 1
-    t0 = time.perf_counter()
-    results, total, partial = ([], 0, False)
-    con = get_db()
-    pages = con.execute("SELECT count(*) FROM pages").fetchone()[0]
-    con.close()
-    if q:
-        results, total, partial = run_search(q, PER_PAGE, (page - 1) * PER_PAGE)
-    ms = round((time.perf_counter() - t0) * 1000, 1)
-    loc = local_instant(q) if q and page == 1 else ""
-    body = render_template_string(
-        T_WEB, q=q, results=decorate(results), total=total, partial=partial, page=page, per=PER_PAGE, ms=ms,
-        pages=pages, popular=[], ai_on=ai_enabled(), st=STATUS, tiles=TILES,
-        local=loc, ov=bool(q and page == 1 and not loc and not meteo_place(q) and not CUR_RE.match(q.lower())))
-    return shell(body, q=q, tab="web")
+    # La home pubblica è la stessa home natalizia distribuita nell'estensione.
+    # Le query vengono lette da home.js e caricate dalle API senza aprire una seconda home.
+    if os.path.isfile(os.path.join(FRONTEND_DIR, "home.html")):
+        return send_from_directory(FRONTEND_DIR, "home.html")
+    return "NUVYRA: file frontend non installati.", 503
+
+
+@app.route("/<path:asset>")
+def frontend_asset(asset):
+    # File statici della home natalizia e di NUVYRA Earth.
+    if os.path.isfile(os.path.join(FRONTEND_DIR, asset)):
+        return send_from_directory(FRONTEND_DIR, asset)
+    return jsonify(error="Risorsa non trovata."), 404
+
 
 
 @app.route("/api/instant")

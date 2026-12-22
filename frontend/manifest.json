@@ -1,0 +1,38 @@
+{
+  "manifest_version": 3,
+  "name": "NUVYRA Search",
+  "version": "1.2.0",
+  "description": "NUVYRA Search con risultati integrati nella home natalizia e NUVYRA Earth.",
+  "icons": {
+    "16": "icons/normal/icon16.png",
+    "32": "icons/normal/icon32.png",
+    "48": "icons/normal/icon48.png",
+    "128": "icons/normal/icon128.png"
+  },
+  "action": {
+    "default_title": "NUVYRA",
+    "default_icon": {
+      "16": "icons/normal/icon16.png",
+      "32": "icons/normal/icon32.png",
+      "48": "icons/normal/icon48.png",
+      "128": "icons/normal/icon128.png"
+    }
+  },
+  "background": {
+    "service_worker": "background.js"
+  },
+  "chrome_settings_overrides": {
+    "search_provider": {
+      "name": "NUVYRA",
+      "keyword": "nuvyra",
+      "search_url": "https://nuvyra-fzj3.onrender.com/?q={searchTerms}",
+      "favicon_url": "https://nuvyra-fzj3.onrender.com/favicon.ico",
+      "encoding": "UTF-8",
+      "is_default": true
+    }
+  },
+  "host_permissions": [
+    "https://nuvyra-fzj3.onrender.com/*",
+    "https://nominatim.openstreetmap.org/*"
+  ]
+}

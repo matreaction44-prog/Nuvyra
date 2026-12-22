@@ -16,3 +16,21 @@ La cartella `frontend` contiene anche i file aggiornati dell'estensione. Per ins
 
 ## Nota sull'indicizzazione
 NUVYRA indicizza i siti che aggiungi dal pannello amministratore, rispettando `robots.txt` e i termini dei siti. Non indicizza automaticamente tutto Internet. Il piano Render gratuito usa un filesystem temporaneo: per conservare stabilmente l'indice serve un database/disco persistente.
+
+
+## Indice esclusivo NUVYRA (versione 1.3.0)
+
+Il file `catalogo_nuvyra.json` contiene i siti editoriali iniziali selezionati da NUVYRA.
+Il backend avvia un ciclo di indicizzazione all'avvio e lo ripete ogni 24 ore
+(configurabile con `NUVYRA_CRAWL_INTERVAL_HOURS`). Il crawler resta sul dominio
+di partenza, rispetta `robots.txt` e applica una pausa tra le richieste. Non indicizza
+tutto Internet: il catalogo può essere ampliato e l'indice cresce progressivamente.
+
+**Persistenza Render:** `render.yaml` usa un disco persistente montato su `/data`
+per conservare `index.db`. Il piano Starter è a pagamento: un servizio Free non offre
+la persistenza necessaria per mantenere in modo affidabile il database SQLite.
+
+**Chrome Web Store:** la cartella da comprimere è `frontend` (i file al suo interno,
+non la cartella progetto). Manifest v3 versione 1.3.0; la nuova scheda apre `home.html`.
+Prima dell'invio occorre verificare la privacy policy pubblica, le immagini, i diritti
+sui contenuti e completare la scheda sviluppatore Google.

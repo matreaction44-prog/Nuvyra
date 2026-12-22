@@ -1,34 +1,20 @@
-NUVYRA Search 1.0.7 - informazioni per la scheda Chrome Web Store
+NUVYRA Search 1.3.0 - scheda suggerita per Chrome Web Store
 
-Nome:
-NUVYRA Search
+Nome: NUVYRA Search
+Descrizione breve: Motore di ricerca NUVYRA con home dedicata, ricerca Web e NUVYRA Earth.
 
-Descrizione breve suggerita:
-Cerca dal browser con NUVYRA e scopri il pianeta con NUVYRA Earth, tra globo 3D e mappe.
+Descrizione dettagliata:
+NUVYRA porta il proprio motore di ricerca nella barra degli indirizzi di Chrome.
+Apri una nuova scheda o clicca l’icona per accedere alla home NUVYRA, con ricerca,
+sezioni tematiche e NUVYRA Earth. NUVYRA Web usa un indice proprietario costruito
+progressivamente da un catalogo editoriale di siti pubblici selezionati.
 
-Descrizione dettagliata suggerita:
-NUVYRA Search porta il motore di ricerca NUVYRA nella barra degli indirizzi di Chrome.
-Digita "nuvyra", premi Tab e inserisci ciò che vuoi cercare. Cliccando l'icona dell'estensione
-si apre la home NUVYRA con la ricerca rapida.
+Funzioni: ricerca NUVYRA dalla barra degli indirizzi; home NUVYRA nelle nuove schede;
+ricerca per immagini, notizie, enciclopedia, mappe, meteo, libri e dizionario; NUVYRA Earth.
 
-Dalla home puoi aprire NUVYRA Earth: puoi esplorare il globo 3D, cercare città e luoghi e passare tra
-immagini satellitari e mappa stradale.
+Permessi/host: accesso al backend NUVYRA e a nominatim.openstreetmap.org per le mappe.
+La ricerca predefinita viene richiesta durante l’installazione secondo le regole Chrome.
 
-Funzioni principali:
-• Ricerca NUVYRA dalla barra degli indirizzi.
-• Home NUVYRA (si apre dall'icona) con ricerca rapida e accesso a NUVYRA Earth.
-• NUVYRA Earth con globo 3D e mappe.
-• Interfaccia e icone con tema stagionale automatico.
-
-Unica finalità:
-Fornire accesso al motore di ricerca NUVYRA e allo strumento geografico NUVYRA Earth.
-
-Permessi:
-- Nessun permesso generale invasivo richiesto.
-- Accesso host a nominatim.openstreetmap.org per la ricerca e la geocodifica inversa dei luoghi in NUVYRA Earth.
-
-Privacy policy:
-https://nuvyra-fzj3.onrender.com/privacy
-
-Nota: le descrizioni e le dichiarazioni nel pannello devono corrispondere esattamente
-al comportamento effettivo dell'estensione. L'invio non garantisce l'approvazione.
+Privacy policy: https://nuvyra-fzj3.onrender.com/privacy
+Nota: verificare che dominio, privacy policy, descrizione e permessi corrispondano
+alla versione effettivamente pubblicata. L’approvazione è decisa da Google.

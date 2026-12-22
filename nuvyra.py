@@ -26,6 +26,7 @@ from email.utils import parsedate_to_datetime
 import hashlib
 import html
 import ipaddress
+import json
 import os
 import re
 import secrets
@@ -84,6 +85,19 @@ AI_DAILY_LIMIT = int(os.environ.get("NUVYRA_AI_DAILY_LIMIT", "300"))
 TIMEOUT = 10
 PER_PAGE = 10
 STATUS = {"running": False, "url": "", "count": 0, "max": 0}
+CATALOG_PATH = os.path.join(BASE_DIR, "catalogo_nuvyra.json")
+_catalog_lock = threading.Lock()
+_catalog_started = False
+
+
+def load_catalog():
+    """Catalogo editoriale NUVYRA: domini pubblici selezionati, non un indice del web intero."""
+    try:
+        with open(CATALOG_PATH, encoding="utf-8") as f:
+            data = json.load(f)
+        return [x for x in data if isinstance(x, dict) and x.get("url", "").startswith(("https://", "http://"))]
+    except (OSError, ValueError):
+        return []
 
 
 # ------------------------------------------------------------------ database
@@ -214,6 +228,39 @@ def start_crawl_background(url, max_pages, announce=None):
 
     threading.Thread(target=job, daemon=True).start()
     return True
+
+
+def start_catalog_scheduler():
+    """Indicizza il catalogo curato all'avvio e poi a intervalli regolari."""
+    global _catalog_started
+    if os.environ.get("NUVYRA_AUTO_CRAWL", "1").lower() in ("0", "false", "no", "off"):
+        return
+    with _catalog_lock:
+        if _catalog_started:
+            return
+        _catalog_started = True
+
+    def scheduler():
+        # Lascia partire prima il server HTTP e poi avvia il primo ciclo.
+        time.sleep(20)
+        while True:
+            catalog = load_catalog()
+            for site in catalog:
+                if STATUS["running"]:
+                    while STATUS["running"]:
+                        time.sleep(5)
+                try:
+                    crawl(site["url"], max_pages=int(site.get("max_pages", 20)),
+                          delay=float(site.get("delay", 1.5)), same_domain=True, quiet=True)
+                except Exception as exc:
+                    print("[catalogo NUVYRA]", site.get("url"), exc)
+            try:
+                hours = max(6, int(os.environ.get("NUVYRA_CRAWL_INTERVAL_HOURS", "24")))
+            except ValueError:
+                hours = 24
+            time.sleep(hours * 3600)
+
+    threading.Thread(target=scheduler, name="nuvyra-catalog-scheduler", daemon=True).start()
 
 
 # -------------------------------------------------------------------- ricerca
@@ -1787,6 +1834,18 @@ def suggest():
     return jsonify(out)
 
 
+@app.route("/api/index-status")
+def api_index_status():
+    con = get_db()
+    try:
+        pages = con.execute("SELECT count(*) FROM pages").fetchone()[0]
+        domains = con.execute("SELECT count(DISTINCT substr(url, instr(url, '://') + 3, instr(substr(url, instr(url, '://') + 3), '/') - 1)) FROM pages").fetchone()[0]
+    finally:
+        con.close()
+    return jsonify(name="NUVYRA", pages=pages, domains=domains,
+                   crawling=bool(STATUS["running"]), catalog_sites=len(load_catalog()))
+
+
 @app.route("/api/search")
 def api_search():
     q = request.args.get("q", "").strip()[:200]
@@ -1967,6 +2026,10 @@ def init_server():
         with open(os.path.join(out, name), "w", encoding="utf-8") as f:
             f.write(text)
     print(f"Creata la cartella: {out}\nSegui le istruzioni in {os.path.join(out, 'DEPLOY.md')}")
+
+
+# Gunicorn importa questo modulo senza passare da __main__: avvia quindi il catalogo qui.
+start_catalog_scheduler()
 
 
 if __name__ == "__main__":

@@ -2,9 +2,13 @@ services:
   - type: web
     name: nuvyra
     runtime: docker
-    plan: free
+    plan: starter
     dockerfilePath: ./Dockerfile
     healthCheckPath: /
+    disk:
+      name: nuvyra-index
+      mountPath: /data
+      sizeGB: 10
     envVars:
       - key: SECRET_KEY
         generateValue: true
@@ -12,5 +16,9 @@ services:
         generateValue: true
       - key: NUVYRA_AI_DAILY_LIMIT
         value: "20"
+      - key: NUVYRA_AUTO_CRAWL
+        value: "1"
+      - key: NUVYRA_CRAWL_INTERVAL_HOURS
+        value: "24"
       - key: ANTHROPIC_API_KEY
         sync: false

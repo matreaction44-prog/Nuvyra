@@ -3,6 +3,7 @@ WORKDIR /app
 COPY requirements.txt .
 RUN pip install --no-cache-dir -r requirements.txt
 COPY nuvyra.py .
+COPY catalogo_nuvyra.json .
 COPY frontend ./frontend
 RUN mkdir -p /data
 ENV NUVYRA_DB=/data/index.db

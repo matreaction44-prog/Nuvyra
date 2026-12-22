@@ -1,0 +1,58 @@
+[
+  {
+    "name": "Europa e istituzioni",
+    "url": "https://european-union.europa.eu/",
+    "category": "istituzioni",
+    "max_pages": 20,
+    "delay": 2
+  },
+  {
+    "name": "NASA",
+    "url": "https://www.nasa.gov/",
+    "category": "scienza e spazio",
+    "max_pages": 20,
+    "delay": 2
+  },
+  {
+    "name": "CERN",
+    "url": "https://home.cern/",
+    "category": "scienza",
+    "max_pages": 20,
+    "delay": 2
+  },
+  {
+    "name": "UNESCO",
+    "url": "https://www.unesco.org/",
+    "category": "cultura e istruzione",
+    "max_pages": 20,
+    "delay": 2
+  },
+  {
+    "name": "Organizzazione Mondiale della Sanità",
+    "url": "https://www.who.int/",
+    "category": "salute pubblica",
+    "max_pages": 20,
+    "delay": 2
+  },
+  {
+    "name": "arXiv",
+    "url": "https://arxiv.org/",
+    "category": "ricerca scientifica",
+    "max_pages": 20,
+    "delay": 2
+  },
+  {
+    "name": "OpenStreetMap Wiki",
+    "url": "https://wiki.openstreetmap.org/",
+    "category": "geografia e mappe",
+    "max_pages": 20,
+    "delay": 2
+  },
+  {
+    "name": "Wikimedia Meta",
+    "url": "https://meta.wikimedia.org/",
+    "category": "conoscenza libera",
+    "max_pages": 20,
+    "delay": 2
+  }
+]

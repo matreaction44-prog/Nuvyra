@@ -1,0 +1,22 @@
+html,body{margin:0;height:100%;background:#050b1a;color:#e8eefc;font:15px "Segoe UI",system-ui,sans-serif;overflow:hidden}
+#globe,#map{position:absolute;inset:0}
+#map{display:none;z-index:1;background:#050b1a}
+#bar{position:absolute;z-index:2000;top:0;left:0;right:0;display:flex;flex-wrap:wrap;gap:8px;align-items:center;padding:10px 12px;background:linear-gradient(#050b1aee,#050b1a00)}
+#bar a.logo{display:flex;align-items:center;gap:8px;color:#fff;text-decoration:none;font-weight:700;letter-spacing:.08em}
+#bar img{width:38px;height:38px}
+.sub{font-weight:400;opacity:.8}
+#word .l0{color:#ff5a5f}#word .l1{color:#3ddc84}#word .l2{color:#ffd23f}
+#f{flex:1;display:flex;gap:6px;min-width:220px;max-width:520px}
+input{flex:1;min-width:0;padding:10px 14px;border-radius:22px;border:1px solid #2c3d63;background:#0e1830;color:#fff;font:inherit;outline:none}
+input:focus{border-color:#6e9bff}
+button{padding:9px 14px;border:0;border-radius:22px;background:#2f6bff;color:#fff;font:inherit;cursor:pointer}
+button.g{background:#16233f;border:1px solid #2c3d63}
+button.on{background:#1f9d55;border-color:#1f9d55}
+#chips{flex-basis:100%;display:flex;flex-wrap:wrap;gap:6px}
+#chips button{padding:5px 11px;font-size:.85rem;background:#0e1830cc;border:1px solid #2c3d63}
+#info{position:absolute;z-index:2000;left:12px;bottom:16px;max-width:min(92vw,440px);padding:10px 14px;border-radius:14px;background:#0b1428ee;border:1px solid #2c3d63;display:none;line-height:1.45}
+#info a{color:#8fb4ff}
+
+.btn{display:inline-block;padding:9px 14px;border-radius:22px;color:#fff;text-decoration:none;cursor:pointer}
+a.g{background:#16233f;border:1px solid #2c3d63}
+#bar{max-height:45vh;overflow-y:auto}

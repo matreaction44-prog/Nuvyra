@@ -1,3 +1,7 @@
+## NUVYRA 1.4.0
+
+Aggiornamento frontend: traduttore con scelta lingua, anteprime cartografiche OpenStreetMap e miglioramenti di visualizzazione per immagini e risultati. Il backend e il database esistente sono mantenuti.
+
 # NUVYRA 1.2.0 — home natalizia collegata al motore
 
 Questa cartella contiene **backend + home natalizia + NUVYRA Earth**. La home pubblica `/` usa ora gli stessi file grafici della versione Chrome; i risultati vengono caricati dalle API NUVYRA e mostrati nella stessa pagina, senza tornare alla vecchia home.

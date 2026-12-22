@@ -1,0 +1,44 @@
+NUVYRA Search 1.1.0
+====================
+
+Funzioni
+- Motore di ricerca NUVYRA integrato in Chrome.
+- Ricerca dalla barra degli indirizzi: digita "nuvyra", premi Tab e inserisci la ricerca.
+- Home NUVYRA locale: cliccando l'icona si apre sempre home.html dell'estensione, con scritta natalizia, effetti e scheda NUVYRA Earth.
+- Le ricerche effettuate dalla home non reindirizzano più alla vecchia home online: la pagina natalizia resta aperta e mostra la ricerca selezionata.
+- Sezioni NUVYRA: Tutto, AI, traduttore, immagini, notizie, Wikipedia, mappe, meteo, libri, dizionario e cambio valuta; le schede web inviano la ricerca al dominio NUVYRA con il parametro type.
+- Calcolatrice e convertitore di unità locali; cambio valuta instradato alla sezione NUVYRA.
+- NUVYRA Earth: globo 3D, ricerca dei luoghi, mappa e immagini satellitari.
+- Tema e icone stagionali automatici.
+
+Ambito e comportamento
+Questa estensione modifica il provider di ricerca di Chrome.
+NON modifica la pagina Nuova scheda, la pagina iniziale o altre impostazioni del browser.
+La home NUVYRA è una pagina dell'estensione e si apre solo quando clicchi l'icona.
+Il provider NUVYRA può essere gestito dalle impostazioni di ricerca di Chrome.
+
+Installazione di prova
+1. Estrai l'archivio ZIP in una cartella.
+2. Apri chrome://extensions
+3. Attiva "Modalità sviluppatore".
+4. Rimuovi eventuali copie precedenti di NUVYRA Search per evitare duplicati.
+5. Premi "Carica estensione non pacchettizzata" e seleziona la cartella estratta.
+6. Controlla chrome://settings/searchEngines.
+
+Privacy
+- Le ricerche inviate tramite il provider o la home NUVYRA vengono inviate al sito NUVYRA.
+- NUVYRA Earth usa OpenStreetMap Nominatim per cercare/riconoscere luoghi e servizi cartografici Esri per mostrare le mappe.
+- L'estensione non contiene analytics, pubblicità o codice remoto eseguibile.
+- Informativa: https://nuvyra-fzj3.onrender.com/privacy
+
+Pubblicazione
+Carica il contenuto di questo archivio ZIP nel Chrome Web Store.
+La revisione e l'approvazione dipendono da Google e non possono essere garantite.
+Prima dell'invio, completa nel Developer Dashboard le sezioni relative a privacy, pubblico,
+descrizione, immagini e dichiarazioni sulle pratiche relative ai dati.
+
+Librerie di terze parti e licenze: vedere lib/LICENSES.txt.
+
+
+IMPORTANTE — INDICIZZAZIONE
+La home locale mantiene la schermata natalizia durante l'inserimento della ricerca. Per visualizzare risultati reali senza uscire dalla home, il backend deve esporre un'API di ricerca utilizzabile dal browser. L'indicizzazione effettiva di pagine web, immagini, notizie, libri e altri contenuti deve essere implementata e mantenuta dal backend del motore NUVYRA: il solo ZIP dell estensione non contiene crawler, database o API di indicizzazione e non può indicizzare autonomamente tutto il web. Il backend deve supportare almeno type=all, images, news, wiki, books, weather, dictionary, currency, translate e ai, restituendo risultati propri NUVYRA.

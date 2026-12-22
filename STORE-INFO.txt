@@ -1,0 +1,20 @@
+NUVYRA Search 1.3.0 - scheda suggerita per Chrome Web Store
+
+Nome: NUVYRA Search
+Descrizione breve: Motore di ricerca NUVYRA con home dedicata, ricerca Web e NUVYRA Earth.
+
+Descrizione dettagliata:
+NUVYRA porta il proprio motore di ricerca nella barra degli indirizzi di Chrome.
+Apri una nuova scheda o clicca l’icona per accedere alla home NUVYRA, con ricerca,
+sezioni tematiche e NUVYRA Earth. NUVYRA Web usa un indice proprietario costruito
+progressivamente da un catalogo editoriale di siti pubblici selezionati.
+
+Funzioni: ricerca NUVYRA dalla barra degli indirizzi; home NUVYRA nelle nuove schede;
+ricerca per immagini, notizie, enciclopedia, mappe, meteo, libri e dizionario; NUVYRA Earth.
+
+Permessi/host: accesso al backend NUVYRA e a nominatim.openstreetmap.org per le mappe.
+La ricerca predefinita viene richiesta durante l’installazione secondo le regole Chrome.
+
+Privacy policy: https://nuvyra-fzj3.onrender.com/privacy
+Nota: verificare che dominio, privacy policy, descrizione e permessi corrispondano
+alla versione effettivamente pubblicata. L’approvazione è decisa da Google.

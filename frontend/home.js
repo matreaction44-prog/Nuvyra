@@ -24,8 +24,8 @@
       if(type==="all") {
         var d=await getJson("/api/search?q="+encodeURIComponent(q));
         if(d.results && d.results.length) html=d.results.map(function(x){return card(x.title,x.snippet,x.url);}).join("");
-        else html='<p>Nessun risultato nell’indice NUVYRA per questa ricerca. Puoi aggiungere siti dal pannello Amministrazione.</p>';
-        message=(d.total||0)+" risultati nell’indice NUVYRA"+(d.partial?" · corrispondenza parziale":"");
+        else html='<p>Nessun risultato trovato. Riprova con altre parole oppure consulta le sezioni specializzate di NUVYRA.</p>';
+        message=(d.total||0)+" risultati mostrati · "+(d.indexed||0)+" nell’indice NUVYRA · "+(d.web||0)+" dal web"+(d.partial?" · corrispondenza parziale":"");
       } else if(type==="ai") {
         var a=await getJson("/api/overview?q="+encodeURIComponent(q));
         html=a.answer?'<article class="api-result"><h3>Risposta AI NUVYRA</h3><p>'+esc(a.answer).replace(/\n/g,"<br>")+'</p></article>':'';

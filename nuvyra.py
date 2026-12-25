@@ -306,14 +306,52 @@ def run_search(q, limit=PER_PAGE, offset=0):
     return results, total, partial
 
 
+def web_search(q, n=10):
+    """Cerca sul web tramite il feed RSS pubblico di Bing; non salva le pagine nel database."""
+    q = str(q or "").strip()[:200]
+    if not q:
+        return []
+
+    def fetch():
+        response = requests.get(
+            "https://www.bing.com/search",
+            params={"q": q, "format": "rss", "setlang": "it-IT", "cc": "IT"},
+            headers={"User-Agent": USER_AGENT, "Accept": "application/rss+xml, application/xml;q=0.9, */*;q=0.8"},
+            timeout=10,
+        )
+        response.raise_for_status()
+        raw = response.content[:2_000_000]
+        if b"<!doctype" in raw.lower() or b"<!entity" in raw.lower():
+            return []
+        root = ET.fromstring(raw)
+        found, seen_urls = [], set()
+        for item in root.iter("item"):
+            title = (item.findtext("title") or "").strip()
+            url = safe_url((item.findtext("link") or "").strip())
+            description = item.findtext("description") or ""
+            snippet = BeautifulSoup(html.unescape(description), "html.parser").get_text(" ", strip=True)
+            if not title or url == "#":
+                continue
+            normalized = urldefrag(url)[0].lower()
+            if normalized in seen_urls:
+                continue
+            seen_urls.add(normalized)
+            found.append({"url": url, "title": title[:300], "snippet": snippet[:700], "source": "web"})
+            if len(found) >= n:
+                break
+        return found
+
+    return cached(("web", q.lower(), n), 300, fetch) or []
+
+
 def passages_for_ai(q, n=5):
-    """Prende i passaggi più pertinenti delle prime pagine, da dare all'AI come fonti."""
+    """Unisce fonti indicizzate da NUVYRA e risultati web recenti per le risposte AI."""
     match = build_match(q) or ""
     con = get_db()
     rows = con.execute(
         """SELECT url, title, snippet(pages, 2, '', '', ' … ', 60)
            FROM pages WHERE pages MATCH ? ORDER BY bm25(pages, 0.0, 5.0, 1.0) LIMIT ?""",
-        (match, n),
+        (match, min(3, n)),
     ).fetchall()
     if not rows:
         alt = build_match(q, " OR ")
@@ -321,10 +359,20 @@ def passages_for_ai(q, n=5):
             rows = con.execute(
                 """SELECT url, title, snippet(pages, 2, '', '', ' … ', 60)
                    FROM pages WHERE pages MATCH ? ORDER BY bm25(pages, 0.0, 5.0, 1.0) LIMIT ?""",
-                (alt, n),
+                (alt, min(3, n)),
             ).fetchall()
     con.close()
-    return [{"url": u, "title": t, "text": s} for u, t, s in rows]
+    docs = [{"url": u, "title": t, "text": s} for u, t, s in rows]
+    seen = {d["url"].rstrip("/").lower() for d in docs}
+    for result in web_search(q, max(0, n - len(docs))):
+        key = result["url"].rstrip("/").lower()
+        if key not in seen:
+            docs.append({"url": result["url"], "title": result["title"],
+                         "text": result.get("snippet", "")})
+            seen.add(key)
+        if len(docs) >= n:
+            break
+    return docs
 
 
 # ------------------------------------------------------------------------ AI
@@ -1849,10 +1897,23 @@ def api_index_status():
 @app.route("/api/search")
 def api_search():
     q = request.args.get("q", "").strip()[:200]
-    results, total, partial = run_search(q, 20)
-    for r in results:  # nell'API lo snippet è testo semplice
-        r["snippet"] = re.sub(r"</?mark>", "", html.unescape(r["snippet"]))
-    return jsonify(query=q, total=total, partial=partial, results=results)
+    indexed, indexed_total, partial = run_search(q, 20)
+    for item in indexed:
+        item["snippet"] = re.sub(r"</?mark>", "", html.unescape(item["snippet"]))
+        item["source"] = "index"
+    live = web_search(q, 12) if q else []
+    results, seen = [], set()
+    for item in indexed + live:
+        key = urldefrag(item["url"])[0].rstrip("/").lower()
+        if key in seen:
+            continue
+        seen.add(key)
+        results.append(item)
+        if len(results) >= 25:
+            break
+    # total è un conteggio minimo dei risultati mostrati, non una stima dell'intero web.
+    return jsonify(query=q, total=len(results), indexed=indexed_total, web=len(live),
+                   partial=partial, results=results)
 
 
 @app.route("/ai")

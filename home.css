@@ -32,32 +32,22 @@ h1 .l0{color:#d62828}h1 .l1{color:#1f9d55}h1 .l2{color:#e0a100}h1 span{display:i
 .api-image img{max-width:100%;height:auto;max-height:230px;object-fit:contain}
 @media(max-width:600px){.map-preview iframe{height:220px}.translate-controls{align-items:stretch}.translate-controls label{flex:1;min-width:120px}.translate-controls button{width:100%}}
 
-/* Pulsante Discord NUVYRA */
-.foot .discord-link{
-  display:flex;
-  align-items:center;
-  justify-content:center;
-  gap:9px;
-  width:fit-content;
-  margin:16px auto 0;
-  padding:15px 28px;
-  border:0;
-  border-radius:12px;
-  background:#5865f2;
-  color:#fff!important;
-  font-size:1.08rem;
-  font-weight:800;
-  line-height:1.2;
-  text-decoration:none;
-  box-shadow:0 4px 12px rgba(88,101,242,.28);
-  transition:transform .18s ease,background .18s ease,box-shadow .18s ease;
+
+
+/* Riquadro community Discord NUVYRA */
+.discord-community{
+  display:flex;align-items:center;gap:26px;width:100%;margin:20px 0 14px;padding:30px 32px;
+  border:1px solid #d9dced;border-radius:26px;background:linear-gradient(110deg,#f0efff 0%,#fff 58%);
+  box-shadow:0 10px 28px rgba(68,76,150,.08);
 }
-.foot .discord-link:hover{
-  background:#4752c4;
-  color:#fff!important;
-  text-decoration:none;
-  transform:translateY(-2px);
-  box-shadow:0 7px 17px rgba(88,101,242,.35);
-}
-.foot .discord-link:focus-visible{outline:3px solid #9ba5ff;outline-offset:3px}
-@media(max-width:520px){.foot .discord-link{margin:14px auto 0;padding:13px 20px;font-size:1rem}}
+.discord-icon{width:80px;height:80px;flex:0 0 80px;display:grid;place-items:center;border-radius:25px;background:#5865f2;color:#fff}
+.discord-icon svg{width:47px;height:47px}
+.discord-copy{display:flex;flex:1;min-width:0;flex-direction:column;gap:8px}
+.discord-copy b{color:#27345e;font-size:1.55rem;font-weight:800;line-height:1.2}
+.discord-copy span{color:#657188;font-size:1.12rem;line-height:1.4}
+.discord-join{display:inline-flex;align-items:center;justify-content:center;gap:12px;flex:0 0 auto;padding:19px 27px;border-radius:17px;background:#5865f2;color:#fff!important;font-size:1.15rem;font-weight:800;text-decoration:none;box-shadow:0 4px 12px rgba(88,101,242,.2);transition:transform .18s,background .18s,box-shadow .18s}
+.discord-join:hover{background:#4752c4;transform:translateY(-2px);box-shadow:0 8px 18px rgba(88,101,242,.3)}
+.discord-join:focus-visible{outline:3px solid #9ba5ff;outline-offset:3px}
+@media(prefers-color-scheme:dark){.discord-community{background:linear-gradient(110deg,#1b2140,#141d30);border-color:#34405e}.discord-copy b{color:#e8eefc}.discord-copy span{color:#aab6ce}}
+@media(max-width:760px){.discord-community{gap:17px;padding:22px}.discord-icon{width:64px;height:64px;flex-basis:64px;border-radius:20px}.discord-icon svg{width:39px;height:39px}.discord-copy b{font-size:1.2rem}.discord-copy span{font-size:.98rem}.discord-join{padding:15px 18px;font-size:1rem}}
+@media(max-width:560px){.discord-community{display:grid;grid-template-columns:58px 1fr;gap:14px;padding:18px}.discord-icon{width:58px;height:58px;flex-basis:58px}.discord-icon svg{width:35px;height:35px}.discord-copy b{font-size:1.05rem}.discord-copy span{font-size:.88rem}.discord-join{grid-column:1/-1;width:100%;padding:14px;font-size:1rem}}

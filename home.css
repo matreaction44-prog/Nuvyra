@@ -34,17 +34,18 @@ h1 .l0{color:#d62828}h1 .l1{color:#1f9d55}h1 .l2{color:#e0a100}h1 span{display:i
 
 /* Pulsante Discord NUVYRA */
 .foot .discord-link{
-  display:inline-flex;
+  display:flex;
   align-items:center;
   justify-content:center;
-  gap:8px;
-  margin:12px 0 0 8px;
-  padding:11px 20px;
+  gap:9px;
+  width:fit-content;
+  margin:16px auto 0;
+  padding:15px 28px;
   border:0;
   border-radius:12px;
   background:#5865f2;
   color:#fff!important;
-  font-size:.95rem;
+  font-size:1.08rem;
   font-weight:800;
   line-height:1.2;
   text-decoration:none;
@@ -59,4 +60,4 @@ h1 .l0{color:#d62828}h1 .l1{color:#1f9d55}h1 .l2{color:#e0a100}h1 span{display:i
   box-shadow:0 7px 17px rgba(88,101,242,.35);
 }
 .foot .discord-link:focus-visible{outline:3px solid #9ba5ff;outline-offset:3px}
-@media(max-width:520px){.foot .discord-link{margin:12px 0 0;padding:10px 16px;font-size:.9rem}}
+@media(max-width:520px){.foot .discord-link{margin:14px auto 0;padding:13px 20px;font-size:1rem}}

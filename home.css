@@ -51,3 +51,12 @@ h1 .l0{color:#d62828}h1 .l1{color:#1f9d55}h1 .l2{color:#e0a100}h1 span{display:i
 @media(prefers-color-scheme:dark){.discord-community{background:linear-gradient(110deg,#1b2140,#141d30);border-color:#34405e}.discord-copy b{color:#e8eefc}.discord-copy span{color:#aab6ce}}
 @media(max-width:760px){.discord-community{gap:17px;padding:22px}.discord-icon{width:64px;height:64px;flex-basis:64px;border-radius:20px}.discord-icon svg{width:39px;height:39px}.discord-copy b{font-size:1.2rem}.discord-copy span{font-size:.98rem}.discord-join{padding:15px 18px;font-size:1rem}}
 @media(max-width:560px){.discord-community{display:grid;grid-template-columns:58px 1fr;gap:14px;padding:18px}.discord-icon{width:58px;height:58px;flex-basis:58px}.discord-icon svg{width:35px;height:35px}.discord-copy b{font-size:1.05rem}.discord-copy span{font-size:.88rem}.discord-join{grid-column:1/-1;width:100%;padding:14px;font-size:1rem}}
+
+
+/* Discord banner sizing safeguard */
+.discord-community{display:flex;align-items:center;gap:26px;width:100%;max-width:100%;min-height:140px;box-sizing:border-box;overflow:hidden}
+.discord-community .discord-icon{width:80px;height:80px;min-width:80px;flex:0 0 80px;display:grid;place-items:center}
+.discord-community .discord-icon svg{display:block;width:47px;height:47px;max-width:47px;max-height:47px}
+.discord-community .discord-copy{display:flex;flex:1 1 auto;min-width:0;flex-direction:column;gap:8px}
+.discord-community .discord-join{display:inline-flex;align-items:center;justify-content:center;flex:0 0 auto;white-space:nowrap}
+@media(max-width:560px){.discord-community{display:grid;grid-template-columns:58px minmax(0,1fr);gap:14px}.discord-community .discord-icon{width:58px;height:58px;min-width:58px;flex-basis:58px}.discord-community .discord-icon svg{width:35px;height:35px}.discord-community .discord-join{grid-column:1/-1;width:100%}}

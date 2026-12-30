@@ -31,3 +31,32 @@ h1 .l0{color:#d62828}h1 .l1{color:#1f9d55}h1 .l2{color:#e0a100}h1 span{display:i
 .api-thumb{max-width:180px;max-height:220px;object-fit:contain;border-radius:8px;margin-top:8px}
 .api-image img{max-width:100%;height:auto;max-height:230px;object-fit:contain}
 @media(max-width:600px){.map-preview iframe{height:220px}.translate-controls{align-items:stretch}.translate-controls label{flex:1;min-width:120px}.translate-controls button{width:100%}}
+
+/* Pulsante Discord NUVYRA */
+.foot .discord-link{
+  display:inline-flex;
+  align-items:center;
+  justify-content:center;
+  gap:8px;
+  margin:12px 0 0 8px;
+  padding:11px 20px;
+  border:0;
+  border-radius:12px;
+  background:#5865f2;
+  color:#fff!important;
+  font-size:.95rem;
+  font-weight:800;
+  line-height:1.2;
+  text-decoration:none;
+  box-shadow:0 4px 12px rgba(88,101,242,.28);
+  transition:transform .18s ease,background .18s ease,box-shadow .18s ease;
+}
+.foot .discord-link:hover{
+  background:#4752c4;
+  color:#fff!important;
+  text-decoration:none;
+  transform:translateY(-2px);
+  box-shadow:0 7px 17px rgba(88,101,242,.35);
+}
+.foot .discord-link:focus-visible{outline:3px solid #9ba5ff;outline-offset:3px}
+@media(max-width:520px){.foot .discord-link{margin:12px 0 0;padding:10px 16px;font-size:.9rem}}

@@ -1155,7 +1155,7 @@ SHELL = r"""<!doctype html><html lang="it"><head><meta charset="utf-8">
 </form>{% endif %}</div>
 <nav class="tabs">{% for t in tabs %}<a href="{{ t.href }}" class="{{ 'on' if t.on }}">{{ ico(t.ic) }}<span>{{ t.label }}</span></a>{% endfor %}</nav>
 {{ body|safe }}
-<footer class="foot"><span>Nuvyra Beta</span><a href="/api/search?q={{ q|urlencode }}">API</a><a href="/admin">Amministrazione</a></footer>
+<footer class="foot"><span>Nuvyra Beta</span><a href="/api/search?q={{ q|urlencode }}">API</a><a href="/admin">Amministrazione</a><a href="https://discord.gg/ygdzj4ghY2" target="_blank" rel="noopener noreferrer">💬 Discord NUVYRA</a></footer>
 </main>
 <script>
 function esc(s){return String(s).replace(/[&<>"]/g,function(c){return {"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]})}

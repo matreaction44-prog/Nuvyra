@@ -24,8 +24,8 @@
       if(type==="all") {
         var d=await getJson("/api/search?q="+encodeURIComponent(q));
         if(d.results && d.results.length) html=d.results.map(function(x){return card(x.title,x.snippet,x.url);}).join("");
-        else html='<p>Nessun risultato trovato. Riprova con altre parole oppure consulta le sezioni specializzate di NUVYRA.</p>';
-        message=(d.total||0)+" risultati mostrati · "+(d.indexed||0)+" nell’indice NUVYRA · "+(d.web||0)+" dal web"+(d.partial?" · corrispondenza parziale":"");
+        else html='<p>Nessun risultato nell’indice NUVYRA per questa ricerca. Puoi aggiungere siti dal pannello Amministrazione.</p>';
+        message=(d.total||0)+" risultati nell’indice NUVYRA"+(d.partial?" · corrispondenza parziale":"");
       } else if(type==="ai") {
         var a=await getJson("/api/overview?q="+encodeURIComponent(q));
         html=a.answer?'<article class="api-result"><h3>Risposta AI NUVYRA</h3><p>'+esc(a.answer).replace(/\n/g,"<br>")+'</p></article>':'';
@@ -36,21 +36,29 @@
         if(type==="images") html=(d.items||[]).map(function(x){return '<article class="api-result api-image"><a href="'+esc(safeUrl(x.page))+'" target="_blank" rel="noopener"><img loading="lazy" src="'+esc(safeUrl(x.thumb))+'" alt="'+esc(x.title)+'"></a><p>'+esc(x.title)+'</p></article>';}).join("");
         if(type==="news") html=(d.items||[]).map(function(x){return card(x.title,(x.source||"")+(x.when?" · "+x.when:""),x.url);}).join("");
         if(type==="wiki") { if(d.card && d.card.title) html+=card(d.card.title,d.card.text,d.card.url,d.card.image&&d.card.image!=="#"?'<img class="api-thumb" src="'+esc(safeUrl(d.card.image))+'" alt="">':''); html+=(d.items||[]).map(function(x){return card(x.title,x.snippet,x.url);}).join(""); }
-        if(type==="map") html=(d.items||[]).map(function(x){var u="https://www.openstreetmap.org/?mlat="+encodeURIComponent(x.lat)+"&mlon="+encodeURIComponent(x.lon)+"#map=14/"+encodeURIComponent(x.lat)+"/"+encodeURIComponent(x.lon);return card(x.name,x.kind+" · "+Number(x.lat).toFixed(5)+", "+Number(x.lon).toFixed(5),u);}).join("");
+        if(type==="map") html=(d.items||[]).map(function(x){var u="https://www.openstreetmap.org/?mlat="+encodeURIComponent(x.lat)+"&mlon="+encodeURIComponent(x.lon)+"#map=14/"+encodeURIComponent(x.lat)+"/"+encodeURIComponent(x.lon);var b=[x.west,x.south,x.east,x.north].map(encodeURIComponent).join("%2C");return card(x.name,x.kind+" · "+Number(x.lat).toFixed(5)+", "+Number(x.lon).toFixed(5),u,'<div class="map-preview"><iframe loading="lazy" title="Mappa: '+esc(x.name)+'" src="https://www.openstreetmap.org/export/embed.html?bbox='+b+'&layer=mapnik&marker='+encodeURIComponent(x.lat)+','+encodeURIComponent(x.lon)+'"></iframe></div>');}).join("");
         if(type==="weather" && d.weather && d.weather.place) {var w=d.weather;html='<article class="api-result"><h3>'+esc(w.place)+'</h3><p><b>'+esc(w.temp)+' °C</b> · '+esc(w.desc)+' · percepiti '+esc(w.feels)+' °C</p><p>Umidità '+esc(w.hum)+'% · vento '+esc(w.wind)+' km/h</p></article>'+(w.days||[]).map(function(x){return card(x.day,x.desc+" · min "+x.min+"° / max "+x.max+"° · pioggia "+x.rain+"%");}).join("");}
         if(type==="books") html=(d.items||[]).map(function(x){return card(x.title,(x.authors||"")+(x.year?" · "+x.year:""),x.url,x.cover?'<img class="api-thumb" src="'+esc(safeUrl(x.cover))+'" alt="Copertina">':'');}).join("");
         if(type==="dictionary" && d.definition && d.definition.word) html=card(d.definition.word,d.definition.text,d.definition.url);
         if(!html) html='<p>Nessun risultato trovato per questa ricerca.</p>';
       } else if(type==="translate") {
-        var tr=await postJson("/api/translate",{text:q,src:"auto",dst:"en"});
-        html=card("Traduzione in inglese",tr.text||"Nessuna traduzione disponibile.");
-        message="Traduzione fornita dal servizio NUVYRA.";
+        html='<div class="translate-box"><label for="tr-text">Testo da tradurre</label><textarea id="tr-text" rows="5">'+esc(q)+'</textarea><div class="translate-controls"><label>Da <select id="tr-src"><option value="auto">Rileva automaticamente</option><option value="it">Italiano</option><option value="en">Inglese</option><option value="fr">Francese</option><option value="de">Tedesco</option><option value="es">Spagnolo</option></select></label><label>A <select id="tr-dst"><option value="en">Inglese</option><option value="it">Italiano</option><option value="fr">Francese</option><option value="de">Tedesco</option><option value="es">Spagnolo</option><option value="pt">Portoghese</option><option value="zh">Cinese</option><option value="ja">Giapponese</option><option value="ar">Arabo</option></select></label><button id="tr-run" type="button" class="search-button">Traduci</button></div><p id="tr-output" class="result" aria-live="polite">Inserisci il testo e premi Traduci.</p></div>';
+        message="Traduttore NUVYRA · seleziona le lingue e avvia la traduzione.";
       } else if(type==="currency") {
         var c=await getJson("/api/instant?q="+encodeURIComponent(q));
         html=c.html || '<p>Scrivi una conversione, ad esempio: 50 USD in EUR.</p>';
       }
       if(!html) html='<p>Nessun risultato disponibile.</p>';
       setResults(html,message);
+      if(type==="translate"){
+        document.getElementById("tr-run").addEventListener("click",async function(){
+          var output=document.getElementById("tr-output"), textValue=document.getElementById("tr-text").value;
+          if(!textValue.trim()){output.textContent="Inserisci un testo da tradurre.";return;}
+          output.textContent="Traduzione in corso…";
+          try{var tr=await postJson("/api/translate",{text:textValue,src:document.getElementById("tr-src").value,dst:document.getElementById("tr-dst").value});output.textContent=tr.text||"Nessuna traduzione disponibile.";}
+          catch(err){output.textContent=err.message;}
+        });
+      }
     } catch(e) { setResults('<p>'+esc(e.message)+'. Verifica che il backend NUVYRA sia online.</p>',"Connessione al server NUVYRA non riuscita."); }
   }
   function showLocalSearch() {
